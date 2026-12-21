@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#122c25">
+  <title>섯다 칩판</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18251f;
+      --muted: #728078;
+      --paper: #f4f2eb;
+      --card: #fffefa;
+      --line: #e5e5dc;
+      --green: #153c31;
+      --green-2: #245847;
+      --mint: #dcebe1;
+      --gold: #d2a85a;
+      --red: #a94b3d;
+      --shadow: 0 16px 44px rgba(24, 37, 31, .08);
+      font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--paper); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #d6b56f; outline-offset: 2px; }
+    .page { width: min(1100px, calc(100% - 36px)); margin: 0 auto; padding: 28px 0 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 42px; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 14px; color: #f5e7c6; background: var(--green); font-size: 22px; box-shadow: 0 7px 16px #153c3130; }
+    .brand-name { font-size: 15px; font-weight: 800; letter-spacing: -.04em; }
+    .brand-caption { color: var(--muted); font-size: 11px; margin-top: 3px; }
+    .save-note { color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 7px; }
+    .save-note::before { content: ""; width: 7px; height: 7px; background: #7da88a; border-radius: 50%; }
+    .hero { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 28px; }
+    .eyebrow { color: #718077; text-transform: uppercase; font-size: 10px; letter-spacing: .18em; font-weight: 800; margin-bottom: 10px; }
+    h1 { font-size: clamp(30px, 5vw, 46px); letter-spacing: -.07em; line-height: 1.08; margin: 0; }
+    .intro { color: #68766e; font-size: 14px; line-height: 1.7; margin: 12px 0 0; }
+    .button { border: 0; border-radius: 11px; padding: 12px 16px; font-weight: 750; transition: transform .15s ease, background .15s ease; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: #1d4b3d; }
+    .button-soft { background: #edf0e9; color: #34483d; }
+    .button-soft:hover { background: #e2e9df; }
+    .button-small { padding: 9px 12px; font-size: 12px; }
+    .button-danger { color: var(--red); background: #f8eae6; }
+    .card { background: var(--card); border: 1px solid #e9e8df; border-radius: 19px; box-shadow: var(--shadow); }
+    .setup { max-width: 680px; padding: clamp(22px, 5vw, 38px); }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 22px; }
+    .section-head h2, .panel-title { font-size: 17px; letter-spacing: -.04em; margin: 0; }
+    .section-sub { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .form-row { display: flex; gap: 10px; margin-top: 22px; }
+    .field { width: 100%; min-width: 0; border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 13px 14px; color: var(--ink); }
+    .field::placeholder { color: #a3aaa3; }
+    .setup-settings { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 17px 0; margin-top: 18px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .setup-settings label { color: #67756d; font-size: 13px; }
+    .number-field { width: 140px; border: 1px solid var(--line); background: white; border-radius: 10px; padding: 10px 12px; text-align: right; font-weight: 750; }
+    .players-list { list-style: none; margin: 18px 0 22px; padding: 0; display: grid; gap: 8px; }
+    .setup-player { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 11px; background: #f7f7f1; font-size: 14px; }
+    .setup-player small { color: var(--muted); margin-left: 6px; }
+    .remove { border: 0; background: transparent; color: #a7aaa3; font-size: 19px; padding: 0 3px; }
+    .setup-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .hint { color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .dashboard { display: none; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .stat { padding: 17px 19px; border-radius: 15px; background: #e9eee7; }
+    .stat-label { color: #6e7b72; font-size: 11px; font-weight: 700; }
+    .stat-value { font-size: 24px; font-weight: 850; letter-spacing: -.05em; margin-top: 5px; }
+    .stat-value span { font-size: 12px; letter-spacing: 0; color: #748077; font-weight: 650; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(275px, .8fr); gap: 18px; align-items: start; }
+    .players-panel, .side-panel { padding: 22px; }
+    .chipbar { display: flex; align-items: center; gap: 8px; margin: 18px 0 16px; flex-wrap: wrap; }
+    .chipbar-label { color: var(--muted); font-size: 11px; margin-right: 2px; }
+    .chip-choice { min-width: 46px; border: 1px solid #e1e5dd; background: white; color: #526058; border-radius: 999px; padding: 8px 11px; font-size: 12px; font-weight: 800; }
+    .chip-choice.active { border-color: var(--green); background: var(--green); color: white; }
+    .player-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+    .player-card { padding: 17px; border: 1px solid var(--line); border-radius: 15px; background: #fff; min-width: 0; }
+    .player-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .player-name { font-size: 15px; font-weight: 800; overflow-wrap: anywhere; }
+    .player-caption { color: #98a098; font-size: 10px; margin-top: 4px; }
+    .stack { font-size: 25px; line-height: 1.1; letter-spacing: -.06em; font-weight: 850; margin: 19px 0 4px; }
+    .stack span { font-size: 11px; letter-spacing: 0; color: #79847c; font-weight: 700; }
+    .bet-amount { width: 105px; border: 1px solid #e1e5dd; border-radius: 999px; padding: 8px 10px; text-align: center; font-size: 12px; font-weight: 800; color: var(--ink); background: white; }
+    .player-round { margin-top: 11px; padding: 9px 10px; border-radius: 9px; background: #f5f6f1; color: #66746b; font-size: 11px; display: flex; justify-content: space-between; gap: 8px; }
+    .player-round strong { color: var(--green); }
+    .player-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+    .player-actions .button { min-width: 0; padding: 10px 7px; font-size: 11px; }
+    .button-fold { color: #855149; background: #f8eae6; }
+    .folded-badge { display: inline-block; border-radius: 999px; background: #f8eae6; color: var(--red); padding: 5px 8px; font-size: 10px; font-weight: 800; }
+    .pot-card { position: relative; overflow: hidden; color: #f9f5e9; background: var(--green); border: 0; padding: 23px; min-height: 220px; }
+    .pot-card::after { content: ""; position: absolute; width: 150px; height: 150px; border: 1px solid #ffffff18; border-radius: 50%; right: -55px; bottom: -70px; box-shadow: 0 0 0 18px #ffffff08, 0 0 0 38px #ffffff06; pointer-events: none; }
+    .pot-label { color: #c9d9cd; font-size: 11px; letter-spacing: .14em; font-weight: 800; }
+    .pot-amount { font-size: 42px; font-weight: 850; letter-spacing: -.07em; margin: 17px 0 2px; }
+    .pot-amount span { color: #c4d7c9; font-size: 13px; letter-spacing: 0; }
+    .pot-note { color: #c9d9cd; font-size: 11px; }
+    .pot-actions { position: relative; z-index: 1; margin-top: 20px; }
+    .pot-actions label { display: block; font-size: 11px; color: #c9d9cd; margin-bottom: 7px; }
+    .winner-row { display: flex; gap: 7px; }
+    .winner-select { min-width: 0; flex: 1; border: 0; border-radius: 9px; padding: 10px 11px; color: var(--ink); background: #fff; }
+    .winner-row .button { color: var(--green); background: #e8d6a9; padding: 10px 12px; font-size: 12px; white-space: nowrap; }
+    .next-round { width: 100%; margin-top: 10px; color: #dce8de; border: 1px solid #ffffff36; background: transparent; }
+    .next-round:hover { background: #ffffff0d; }
+    .side-panel { margin-top: 14px; box-shadow: none; }
+    .side-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .undo { border: 0; padding: 5px 0; color: #64766a; background: transparent; font-size: 11px; font-weight: 750; }
+    .undo:disabled { opacity: .4; cursor: default; }
+    .history { display: grid; gap: 0; }
+    .history-item { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0e9; font-size: 11px; }
+    .history-item span:first-child { color: #536057; }
+    .history-item time { color: #a3aaa3; white-space: nowrap; }
+    .empty-history { color: #99a198; font-size: 12px; padding: 5px 0 2px; }
+    .footer-note { text-align: center; color: #98a098; font-size: 11px; margin-top: 22px; }
+    .toast { position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; color: white; background: #1e3027; border-radius: 11px; padding: 12px 17px; box-shadow: 0 10px 30px #10251c33; font-size: 13px; transition: .2s ease; z-index: 10; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    @media (max-width: 760px) {
+      .page { width: min(100% - 28px, 600px); padding-top: 18px; }
+      .topbar { margin-bottom: 32px; }
+      .hero { align-items: flex-start; flex-direction: column; gap: 16px; }
+      .hero .button { align-self: stretch; }
+      .layout { grid-template-columns: 1fr; }
+      .stats { gap: 8px; }
+      .stat { padding: 13px 12px; }
+      .stat-value { font-size: 20px; }
+      .players-panel, .side-panel { padding: 17px; }
+    }
+    @media (max-width: 430px) {
+      .save-note { font-size: 10px; }
+      .player-grid { grid-template-columns: 1fr; }
+      .setup-foot { align-items: stretch; flex-direction: column; }
+      .setup-foot .button { width: 100%; }
+      .setup-settings { align-items: flex-start; flex-direction: column; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">♠</div>
+        <div><div class="brand-name">섯다 칩판</div><div class="brand-caption">친구들과 쓰는 가상 칩 테이블</div></div>
+      </div>
+      <div class="save-note">이 기기에 자동 저장</div>
+    </header>
+
+    <section class="hero">
+      <div><div class="eyebrow">Seotda · chip table</div><h1>칩 걱정 없이,<br>판에 집중하기.</h1><p class="intro">이름을 등록하고 베팅할 칩을 눌러보세요.<br>한 기기에서 함께 보는 가벼운 점수판입니다.</p></div>
+      <button class="button button-soft" id="newGameButton" style="display:none">새 게임</button>
+    </section>
+
+    <section class="card setup" id="setupView" aria-label="게임 준비">
+      <div class="section-head"><div><h2>친구들을 불러볼까요?</h2><div class="section-sub">최소 두 명을 등록하면 바로 시작할 수 있어요.</div></div></div>
+      <form class="form-row" id="addPlayerForm">
+        <input class="field" id="playerNameInput" maxlength="14" autocomplete="off" placeholder="플레이어 이름" aria-label="플레이어 이름">
+        <button class="button button-primary" type="submit">추가</button>
+      </form>
+      <div class="setup-settings"><label for="startingChipsInput">시작 칩 (1인당)</label><input class="number-field" id="startingChipsInput" type="number" min="1" step="10" value="1000"></div>
+      <ul class="players-list" id="setupPlayers"></ul>
+      <div class="setup-foot"><span class="hint">칩은 실제 돈이 아닌 게임용 점수예요.</span><button class="button button-primary" id="startGameButton">게임 시작하기</button></div>
+    </section>
+
+    <section class="dashboard" id="dashboardView" aria-label="섯다 칩 테이블">
+      <div class="stats">
+        <div class="stat"><div class="stat-label">참가자</div><div class="stat-value" id="playerCountStat">0 <span>명</span></div></div>
+        <div class="stat"><div class="stat-label">현재 판</div><div class="stat-value" id="roundStat">1 <span>판</span></div></div>
+        <div class="stat"><div class="stat-label">전체 칩</div><div class="stat-value" id="totalStat">0 <span>개</span></div></div>
+      </div>
+      <div class="layout">
+        <section class="card players-panel">
+          <div class="section-head" style="margin-bottom:0"><div><h2 class="panel-title">플레이어</h2><div class="section-sub">베팅할 칩 단위를 고르고 버튼을 누르세요.</div></div><button class="button button-soft button-small" id="addActivePlayer">+ 친구 추가</button></div>
+          <div class="chipbar" id="chipbar" aria-label="베팅 액수"></div>
+          <div class="player-grid" id="playerGrid"></div>
+        </section>
+        <aside>
+          <section class="card pot-card">
+            <div class="pot-label">TABLE POT</div>
+            <div class="pot-amount" id="potAmount">0 <span>칩</span></div>
+            <div class="pot-note">플레이어가 건 칩이 모이는 곳</div>
+            <div class="pot-actions"><label for="winnerSelect">판돈 가져가기</label><div class="winner-row"><select class="winner-select" id="winnerSelect" aria-label="승자 선택"></select><button class="button" id="payoutButton">팟 지급</button></div><button class="button next-round" id="nextRoundButton">다음 판 시작&nbsp; →</button></div>
+          </section>
+          <section class="card side-panel">
+            <div class="side-head"><h2 class="panel-title">최근 기록</h2><button class="undo" id="undoButton">마지막 동작 되돌리기</button></div>
+            <div class="history" id="historyList"></div>
+          </section>
+        </aside>
+      </div>
+      <div class="footer-note">칩 기록은 현재 브라우저에 저장됩니다. 친구들과 한 화면에서 함께 사용하세요.</div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "seotda-chip-table-v1";
+      const denominations = [1, 5, 10, 50, 100, 500];
+      const blankState = () => ({ players: [], pot: 0, round: 1, startingChips: 1000, denomination: 10, roundBets: {}, folded: [], started: false, history: [], undoStack: [] });
+      let state = loadState();
+      let toastTimer;
+
+      const $ = (id) => document.getElementById(id);
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (saved && Array.isArray(saved.players)) return { ...blankState(), ...saved };
+        } catch (_) {}
+        return blankState();
+      }
+      function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+      function safeText(value) { return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]); }
+      function fmt(value) { return Number(value || 0).toLocaleString("ko-KR"); }
+      function recordUndo() {
+        state.undoStack.push(JSON.stringify({ players: state.players, pot: state.pot, round: state.round, startingChips: state.startingChips, denomination: state.denomination, roundBets: state.roundBets, folded: state.folded, started: state.started, history: state.history }));
+        if (state.undoStack.length > 30) state.undoStack.shift();
+      }
+      function log(text) {
+        const now = new Date();
+        state.history.unshift({ text, time: now.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" }) });
+        state.history = state.history.slice(0, 12);
+      }
+      function toast(message) {
+        const el = $("toast"); el.textContent = message; el.classList.add("show");
+        clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 2100);
+      }
+      function render() {
+        $("setupView").style.display = state.started ? "none" : "block";
+        $("dashboardView").style.display = state.started ? "block" : "none";
+        $("newGameButton").style.display = state.started ? "inline-flex" : "none";
+        $("startingChipsInput").value = state.startingChips;
+        renderSetup();
+        if (state.started) renderDashboard();
+      }
+      function renderSetup() {
+        $("setupPlayers").innerHTML = state.players.map((player, index) => `<li class="setup-player"><span>${safeText(player.name)} <small>${fmt(state.startingChips)}칩</small></span><button class="remove" data-remove-setup="${index}" aria-label="${safeText(player.name)} 삭제">×</button></li>`).join("");
+        $("startGameButton").disabled = state.players.length < 2;
+        $("startGameButton").style.opacity = state.players.length < 2 ? ".55" : "1";
+      }
+      function renderDashboard() {
+        const total = state.players.reduce((sum, player) => sum + player.chips, 0) + state.pot;
+        $("playerCountStat").innerHTML = `${state.players.length} <span>명</span>`;
+        $("roundStat").innerHTML = `${fmt(state.round)} <span>판</span>`;
+        $("totalStat").innerHTML = `${fmt(total)} <span>개</span>`;
+        $("potAmount").innerHTML = `${fmt(state.pot)} <span>칩</span>`;
+        $("chipbar").innerHTML = `<span class="chipbar-label">베팅 액수</span>` + denominations.map((amount) => `<button class="chip-choice ${state.denomination === amount ? "active" : ""}" data-denom="${amount}" aria-pressed="${state.denomination === amount}">${amount}</button>`).join("") + `<input class="bet-amount" id="betAmountInput" type="number" min="1" step="1" value="${state.denomination}" aria-label="직접 입력할 베팅 액수" title="베팅 액수를 직접 입력">`;
+        const highestBet = Math.max(0, ...state.players.map((player) => Number(state.roundBets[player.id] || 0)));
+        $("playerGrid").innerHTML = state.players.map((player) => {
+          const ownBet = Number(state.roundBets[player.id] || 0);
+          const toCall = Math.max(0, highestBet - ownBet);
+          const isFolded = state.folded.includes(player.id);
+          const canAct = !isFolded && player.chips > 0;
+          return `<article class="player-card"><div class="player-top"><div><div class="player-name">${safeText(player.name)}</div><div class="player-caption">현재 보유 칩</div></div>${isFolded ? `<span class="folded-badge">다이</span>` : `<button class="remove" data-remove-active="${player.id}" title="플레이어 제거" aria-label="${safeText(player.name)} 제거">×</button>`}</div><div class="stack">${fmt(player.chips)} <span>칩</span></div><div class="player-round"><span>이번 판 베팅 <strong>${fmt(ownBet)}</strong></span><span>${toCall ? `맞출 금액 <strong>${fmt(toCall)}</strong>` : `현재 맞춰짐`}</span></div><div class="player-actions"><button class="button button-primary" data-call="${player.id}" ${!canAct || toCall <= 0 || toCall > player.chips ? "disabled" : ""}>맞추기 · ${fmt(toCall)}</button><button class="button button-soft" data-bet="${player.id}" ${!canAct || player.chips < state.denomination ? "disabled" : ""}>+${fmt(state.denomination)} 베팅</button><button class="button button-soft" data-allin="${player.id}" ${!canAct ? "disabled" : ""}>전액 베팅</button><button class="button button-fold" data-fold="${player.id}" ${isFolded || state.players.filter((item) => !state.folded.includes(item.id)).length <= 1 ? "disabled" : ""}>다이</button></div></article>`;
+        }).join("");
+        const eligibleWinners = state.players.filter((player) => !state.folded.includes(player.id));
+        $("winnerSelect").innerHTML = eligibleWinners.map((player) => `<option value="${player.id}">${safeText(player.name)}</option>`).join("");
+        $("payoutButton").disabled = state.pot <= 0 || eligibleWinners.length === 0;
+        $("payoutButton").style.opacity = state.pot <= 0 || eligibleWinners.length === 0 ? ".55" : "1";
+        $("undoButton").disabled = state.undoStack.length === 0;
+        $("historyList").innerHTML = state.history.length ? state.history.map((item) => `<div class="history-item"><span>${safeText(item.text)}</span><time>${safeText(item.time)}</time></div>`).join("") : `<div class="empty-history">아직 기록이 없습니다.</div>`;
+      }
+      function addPlayer(name) {
+        const clean = name.trim();
+        if (!clean) { toast("이름을 입력해 주세요."); return false; }
+        if (state.players.some((player) => player.name.toLowerCase() === clean.toLowerCase())) { toast("같은 이름이 이미 있어요."); return false; }
+        if (state.started) recordUndo();
+        const id = `${Date.now()}-${Math.random().toString(16).slice(2, 7)}`;
+        state.players.push({ id, name: clean, chips: state.started ? Number(state.startingChips) : 0 });
+        if (state.started) state.roundBets[id] = 0;
+        if (state.started) log(`${clean}님이 참가했어요 · ${fmt(state.startingChips)}칩`);
+        save(); render(); return true;
+      }
+
+      $("addPlayerForm").addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (addPlayer($("playerNameInput").value)) $("playerNameInput").value = "";
+        $("playerNameInput").focus();
+      });
+      $("startingChipsInput").addEventListener("change", (event) => {
+        const value = Math.floor(Number(event.target.value));
+        if (!Number.isFinite(value) || value < 1) { event.target.value = state.startingChips; toast("시작 칩은 1 이상으로 입력해 주세요."); return; }
+        state.startingChips = value; save(); renderSetup();
+      });
+      $("setupPlayers").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-remove-setup]");
+        if (!button) return;
+        state.players.splice(Number(button.dataset.removeSetup), 1); save(); render();
+      });
+      $("startGameButton").addEventListener("click", () => {
+        if (state.players.length < 2) { toast("두 명 이상 등록해 주세요."); return; }
+        state.players.forEach((player) => player.chips = Number(state.startingChips));
+        state.started = true; state.pot = 0; state.round = 1; state.roundBets = {}; state.folded = []; state.history = []; state.undoStack = [];
+        state.players.forEach((player) => state.roundBets[player.id] = 0);
+        log(`게임 시작 · 1인당 ${fmt(state.startingChips)}칩`); save(); render();
+      });
+      $("newGameButton").addEventListener("click", () => {
+        if (!confirm("현재 게임 기록을 지우고 새 게임을 만들까요?")) return;
+        state = blankState(); save(); render(); $("playerNameInput").focus();
+      });
+      $("addActivePlayer").addEventListener("click", () => {
+        const name = prompt("추가할 플레이어 이름을 입력하세요.");
+        if (name !== null) addPlayer(name);
+      });
+      $("chipbar").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-denom]"); if (!button) return;
+        state.denomination = Number(button.dataset.denom); save(); renderDashboard();
+      });
+      $("chipbar").addEventListener("change", (event) => {
+        if (event.target.id !== "betAmountInput") return;
+        const value = Math.floor(Number(event.target.value));
+        if (!Number.isFinite(value) || value < 1) { event.target.value = state.denomination; toast("베팅 액수는 1 이상으로 입력해 주세요."); return; }
+        state.denomination = value; save();
+        $("chipbar").querySelectorAll("[data-denom]").forEach((button) => {
+          const selected = Number(button.dataset.denom) === value;
+          button.classList.toggle("active", selected); button.setAttribute("aria-pressed", String(selected));
+        });
+        $("playerGrid").querySelectorAll("[data-bet]").forEach((button) => {
+          const player = state.players.find((item) => item.id === button.dataset.bet);
+          if (!player) return;
+          button.textContent = `+${fmt(value)} 베팅`;
+          button.disabled = state.folded.includes(player.id) || player.chips < value;
+        });
+      });
+      $("playerGrid").addEventListener("click", (event) => {
+        const betButton = event.target.closest("[data-bet]");
+        const allButton = event.target.closest("[data-allin]");
+        const callButton = event.target.closest("[data-call]");
+        const foldButton = event.target.closest("[data-fold]");
+        const removeButton = event.target.closest("[data-remove-active]");
+        if (betButton || allButton || callButton) {
+          const id = (betButton || allButton || callButton).dataset[betButton ? "bet" : allButton ? "allin" : "call"];
+          const player = state.players.find((item) => item.id === id); if (!player) return;
+          const highestBet = Math.max(0, ...state.players.map((item) => Number(state.roundBets[item.id] || 0)));
+          const amount = betButton ? state.denomination : allButton ? player.chips : Math.max(0, highestBet - Number(state.roundBets[player.id] || 0));
+          if (amount > player.chips || amount <= 0) { toast("보유 칩이 부족해요."); return; }
+          recordUndo(); player.chips -= amount; state.pot += amount; state.roundBets[player.id] = Number(state.roundBets[player.id] || 0) + amount; log(`${player.name} · ${fmt(amount)}칩 ${callButton ? "콜" : "베팅"}`); save(); renderDashboard();
+        } else if (foldButton) {
+          const player = state.players.find((item) => item.id === foldButton.dataset.fold); if (!player) return;
+          const activePlayers = state.players.filter((item) => !state.folded.includes(item.id));
+          if (activePlayers.length <= 1) { toast("마지막 남은 플레이어는 다이할 수 없어요."); return; }
+          recordUndo(); state.folded.push(player.id); log(`${player.name} · 다이`); save(); renderDashboard();
+        } else if (removeButton) {
+          const player = state.players.find((item) => item.id === removeButton.dataset.removeActive); if (!player) return;
+          if (player.chips !== 0) { toast("보유 칩을 먼저 베팅하거나 회수해 주세요."); return; }
+          if (state.players.length <= 2) { toast("게임을 계속하려면 두 명 이상 필요해요."); return; }
+          if (!confirm(`${player.name}님을 게임에서 제거할까요?`)) return;
+          recordUndo(); state.players = state.players.filter((item) => item.id !== player.id); delete state.roundBets[player.id]; log(`${player.name}님이 나갔어요`); save(); renderDashboard();
+        }
+      });
+      $("payoutButton").addEventListener("click", () => {
+        if (state.pot <= 0) { toast("팟에 칩이 없어요."); return; }
+        const winner = state.players.find((player) => player.id === $("winnerSelect").value && !state.folded.includes(player.id)); if (!winner) return;
+        recordUndo(); const amount = state.pot; winner.chips += amount; state.pot = 0; log(`${winner.name}님이 팟 ${fmt(amount)}칩 획득`); save(); renderDashboard();
+      });
+      $("nextRoundButton").addEventListener("click", () => {
+        if (state.pot !== 0) { toast("팟을 지급한 뒤 다음 판을 시작해 주세요."); return; }
+        recordUndo(); state.round += 1; state.folded = []; state.roundBets = {}; state.players.forEach((player) => state.roundBets[player.id] = 0); log(`${fmt(state.round)}판 시작`); save(); renderDashboard();
+      });
+      $("undoButton").addEventListener("click", () => {
+        const previous = state.undoStack.pop(); if (!previous) return;
+        const restored = JSON.parse(previous); state = { ...state, ...restored }; save(); render(); toast("마지막 동작을 되돌렸어요.");
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
